@@ -1,91 +1,94 @@
 ---
 name: clipper
-description: Analyze frontend aesthetic references (ZIP code packages, images, videos, or URLs), build offline interactive multi-style, multi-direction, multi-effect combination preview studios with live parameter controls and one-click AI minimal code export, and distill finalized effects into AI-ready minimal implementations. Trigger when the user shares frontend UI/motion/animation references, mentions clipper or 前端审美裁剪, or uses workflow commands like 开工, 启动, 开始帮我分析, 定稿, 出最小实现, or 清理.
+description: >-
+  分析前端源码 ZIP 包、图片、视频或网页链接中的视觉与动效设计，生成可离线使用的交互式预览页。
+  用户可以自由组合风格、方向和特效，实时调整参数，一键导出供其他 AI 复用的最小代码，并在定稿后获得完整的最小实现包。
+  当用户提供前端界面、动效或动画参考，提到 clipper 或“前端审美裁剪”，或使用“开工”“启动”“开始帮我分析”“定稿”“出最小实现”“清理”等口令时触发。
 ---
 
-# clipper
+# clipper · 前端审美裁剪
 
-Extract high-craft frontend visual and motion effects from raw references into offline interactive multi-variant preview studios and minimal AI-transferable reference kits.
+从参考素材中提取用户喜欢的视觉效果和交互动效，做成可离线预览、自由组合和实时调参的交互页面。定稿后，提炼出其他 AI 可以直接复用的最小实现和配套说明。
 
-## When to Use
+## 适用场景
 
-- The user uploads or links a frontend ZIP archive, image, video, or URL and points out a specific aesthetic or motion highlight.
-- The user invokes workflow commands such as `开工`, `启动`, `开始帮我分析`, `定稿`, `出最小实现`, or `清理`.
-- The user mentions `clipper` or `前端审美裁剪`, or asks to turn a UI/animation reference into a minimal sample for another AI to reproduce.
+- 用户上传前端源码 ZIP 包、图片或视频，或提供相关链接，并指出喜欢的视觉细节或动效。
+- 用户使用 `开工`、`启动`、`开始帮我分析`、`定稿`、`出最小实现` 或 `清理` 等口令。
+- 用户提到 `clipper` 或 `前端审美裁剪`，或希望把界面或动画参考做成最小示例，交给其他 AI 复现。
 
-## Command Protocol
+## 口令与对应操作
 
-- `开工` / `启动` / `开始帮我分析` (+ reference asset + highlight note): Execute Phase 1 (Analysis) and Phase 2 (Offline Multi-Combination Preview Studio ZIP).
-- Feedback text or pasted parameter JSON: Execute Phase 3 (Iterate Preview Studio ZIP).
-- `定稿` / `出最小实现`: Execute Phase 4 (Freeze final parameters and deliver the full gallery-ready Archive ZIP).
-- `清理`: Clear temporary sandbox working files for the previous case and logically reset context so prior case details do not bleed into the next case. Remind the user after 5-8 cases in one chat that starting a fresh chat gives a true zero-context-rot reset while keeping this skill active.
+- `开工` / `启动` / `开始帮我分析`。结合参考素材和用户指出的亮点，执行第一阶段和第二阶段，分析效果并交付离线交互预览包。
+- 用户用文字反馈或粘贴参数 JSON 时，执行第三阶段，更新预览包。
+- `定稿` / `出最小实现`。执行第四阶段，锁定最终参数，交付可直接收录到作品库的完整归档包。
+- `清理`。清除沙箱中上一个案例的临时工作文件，后续分析不再沿用上一个案例的细节。同一对话处理了 5–8 个案例后，提醒用户开启新对话并继续使用本技能，以免先前积累的上下文干扰后续任务。
 
-## Steps
+## 工作流程
 
-### Phase 1: Reference Analysis and Alignment Gate
+### 第一阶段：分析参考素材，确认目标效果
 
-1. Apply input-specific extraction rules:
+1. 根据素材类型提取关键信息。
 
-   - **ZIP code package**: Unpack in the sandbox, locate the core HTML/CSS/JS/shader files behind the requested effect, and strip unrelated business logic.
-   - **Image**: Deconstruct color palette, lighting, material (glass, noise, specular, shadow), typography, and layout proportions. If dynamic micro-interactions are requested from a static image, state explicitly which motion behaviors are inferred.
-   - **Video**: Extract key frames to map the timeline (entrance, hold, exit, stagger, easing curve, and trigger mechanism). If the clip is long and no timestamp is given, ask for the target time range (for example `0:12-0:18`).
-   - **URL**: Inspect page structure and styles. If login walls, anti-bot protections, or obfuscated canvas/WebGL bundles block inspection, report the exact blocker and ask for a 5-second screen recording, screenshot, or saved source rather than guessing.
+   - **源码 ZIP 包**。在沙箱中解压，找出实现目标效果的核心 HTML、CSS、JavaScript 和着色器文件，剔除无关的业务逻辑。
+   - **图片**。拆解配色、光照、材质细节（玻璃质感、噪点、高光、阴影）、字体排印和布局比例。如果用户希望根据静态图片还原动态微交互，明确说明哪些动效是推测出来的。
+   - **视频**。提取关键帧，梳理动画的入场、停留、退场、错峰时序、缓动曲线和触发方式。如果视频较长且用户没有提供时间戳，先询问目标片段的时间范围，例如 `0:12-0:18`。
+   - **网页链接**。检查页面结构和样式。如果登录限制、反爬机制或经过混淆的 Canvas/WebGL 代码妨碍分析，说明具体障碍，请用户提供一段 5 秒录屏、截图或保存的网页源码，避免凭空猜测。
 
-2. Check alignment before coding:
+2. 写代码前，确认是否已经理解用户想要的效果。
 
-   - If the user's highlight is clear and unambiguous, proceed straight to Phase 2 and include a brief mechanism breakdown with the preview ZIP.
-   - If the description is abstract or the reference contains multiple competing effects, send a concise confirmation checklist (max 5 lines: target aesthetic point, core mechanism, planned tech stack) and wait for a nod before building.
+   - 如果目标明确，直接进入第二阶段，交付预览包时附上简短的实现原理说明。
+   - 如果描述抽象，或素材中有多种效果且难以判断重点，先用不超过 5 行的清单列出目标视觉效果、核心原理和计划使用的技术栈，等用户确认后再动手。
 
-### Phase 2: Offline Multi-Combination Preview Studio ZIP
+### 第二阶段：生成离线交互预览包
 
-1. Prefer native HTML, CSS, and Vanilla JS (including SVG/Canvas) so the effect transfers cleanly across React, Vue, and static HTML projects.
-2. Only introduce a single mainstream library (such as GSAP or Three.js) when native implementation would compromise fidelity. Bundle required libraries locally under `vendor/` so the demo runs offline by double-clicking `index.html`.
-3. **Default Multi-Style, Multi-Direction, Multi-Effect Combination Studio**: Never ship only a single rigid clone unless the user explicitly asks for a strict 1-to-1 only demo. Always set the faithful recreation of the original reference as the default preset, then expand it into a mix-and-match preview studio covering:
+1. 优先使用原生 HTML、CSS 和 JavaScript，包括 SVG 和 Canvas，方便将效果移植到 React、Vue 或静态 HTML 项目中。
+2. 仅当原生实现会影响还原度时，才引入一个主流库，如 GSAP 或 Three.js。将所需依赖一并打包到本地 `vendor/` 目录，确保双击 `index.html` 即可离线运行。
+3. **默认支持多种风格、方向和特效的自由组合**。除非用户明确要求只做严格的一比一复现，否则不要只交付一种固定效果。将忠实还原原始参考的版本设为默认预设，并在此基础上提供以下选项和视图。
 
-   - **Multiple styles**: 6-8 curated color palettes, material finishes, or visual themes (plus a light/dark stage toggle).
-   - **Multiple directions or modes**: Relevant structural, directional, or interaction variations (for example horizontal vs. vertical flow, discrete vs. continuous, hover vs. scroll/click, or alternate geometry/component variants).
-   - **Multiple effects**: 6-8 distinct motion, particle, lighting, or shader effect variations that can be freely combined with the styles and directions.
-   - **Dual preview views**: Provide both an **Interactive Studio** (hero preview + quick mix-and-match pickers + Randomize button + collapsible tweak panel) and a **Combo Showcase Wall** (side-by-side live grid of curated combinations with one-click "Load into Studio" and "Copy for AI" actions).
+   - **风格**。提供 6–8 套精心挑选的配色、材质或视觉主题，另提供浅色和深色预览背景切换。
+   - **方向或模式**。根据目标效果提供不同的结构、方向或交互方式，例如横向与纵向、分段与连续、悬停与滚动或点击触发，也可以提供不同的几何形状或组件变体。
+   - **特效**。提供 6–8 种各有区别的动效、粒子、光效或着色器效果，可与风格和方向自由组合。
+   - **双视图**。同时提供**交互实验室**和**组合灵感墙**。交互实验室包含主预览区、快速组合选项、随机组合按钮和可折叠的调参面板。组合灵感墙用网格并排展示精选组合的实时效果，每个组合都支持一键“载入实验室”和“复制给 AI”。
 
-4. **Dynamic One-Click AI Minimal Script Exporter**: Build an exporter module (`exporter.js`) into the preview studio so the user can take any active combination straight to another AI without waiting for Phase 4:
+4. **一键导出当前组合的最小代码**。在预览页中内置导出模块 `exporter.js`，让用户随时可以把当前组合交给其他 AI，无需等到第四阶段。
 
-   - **Copy for AI (Prompt + Minimal Code)**: Dynamically generate a stripped-down, self-contained single-file HTML/CSS/JS snippet containing ONLY the currently selected palette's `:root` tokens and ONLY the currently selected effect's rendering logic, wrapped with a ready-to-paste AI prompt and explicit Do-Not-Break constraints.
-   - **Download `minimal.html`**: Trigger a local download of that exact single-file minimal implementation for immediate offline verification.
-   - **Copy Params (JSON)**: Keep a secondary button for copying exact parameter snapshots back into chat.
+   - **复制给 AI（提示词 + 最小代码）**。根据当前选择动态生成一份可独立运行的单文件 HTML/CSS/JS 代码。只保留当前配色方案的 `:root` 变量和当前特效的渲染逻辑，附上可直接粘贴的提示词，并明确列出复现时必须保留的关键细节。
+   - **下载 `minimal.html`**。将上述同一份单文件最小实现下载到本地，方便用户立即离线验证。
+   - **复制参数（JSON）**。保留一个辅助按钮，让用户可以把当前参数的精确快照复制回对话。
 
-5. Verify all generated JavaScript and dynamically exported minimal scripts parse cleanly with zero syntax errors, then package and deliver as `<slug>-preview-v1.zip`.
+5. 用程序检查所有生成的 JavaScript 和动态导出的最小脚本，确认都能正常解析且没有语法错误，再打包为 `<slug>-preview-v1.zip` 交付。
 
-### Phase 3: Iteration Loop
+### 第三阶段：根据反馈迭代预览包
 
-1. Apply user text feedback or pasted parameter JSON to update the preview studio.
-2. Increment the version and deliver `<slug>-preview-vN.zip` until the user confirms satisfaction.
-3. Do not generate the separate Phase 4 archive during iteration so you avoid maintaining duplicate diverging codebases.
+1. 根据用户的文字反馈或粘贴的参数 JSON 更新预览页。
+2. 每次更新都递增版本号，交付 `<slug>-preview-vN.zip`，直到用户确认满意。
+3. 迭代期间不要提前生成第四阶段的独立归档包，以免同时维护两套逐渐偏离的代码。
 
-### Phase 4: Minimal Implementation Archive ZIP
+### 第四阶段：定稿并归档最小实现
 
-Trigger only on explicit finalization (`定稿` / `出最小实现`). Freeze the confirmed parameters and package a gallery-ready archive named `YYYYMMDD_<slug>.zip`:
+仅在用户明确要求定稿（`定稿` / `出最小实现`）时执行。锁定用户确认的参数，按以下结构打包为 `YYYYMMDD_<slug>.zip`，方便直接收录到作品库。
 
 ```text
 YYYYMMDD_<slug>/
-├── preview/        # Finalized offline preview studio (with tweak panel, exporter, and local vendor/)
-├── minimal/        # Stripped-down minimal implementation (index.html + optional vendor/)
-├── SPEC.md         # AI-readable specification contract and ready-to-paste prompt
-└── meta.json       # Structured metadata for future gallery indexing
+├── preview/        # 最终版离线预览页，含调参面板、导出模块和本地 vendor/ 依赖
+├── minimal/        # 精简后的最小实现，含 index.html 和可选的 vendor/ 目录
+├── SPEC.md         # 供 AI 阅读的实现规范和可直接粘贴的提示词
+└── meta.json       # 结构化元数据，供后续建立作品库索引
 ```
 
-Follow these rules for `minimal/`, `SPEC.md`, and `meta.json`:
+`minimal/`、`SPEC.md` 和 `meta.json` 需满足以下要求。
 
-- **Token decoupling in `minimal/`**: Strip the tweak panel and demo scaffolding. Hoist all reskinnable visual and motion tokens (colors, duration, easing, blur, scale, spacing) into a single `:root` CSS Custom Properties block at the top of the file. Use inline comments to separate safe-to-reskin tokens from load-bearing structural/physics logic.
-- **`SPEC.md` required sections**:
-  - One-sentence visual goal and core mechanism anchor (exact DOM/CSS/JS hooks).
-  - Tunable parameter table mapped to `:root` tokens and confirmed default values.
-  - External dependencies and offline/browser constraints.
-  - **Do Not Break (Anti-Patterns)**: Explicit list of shortcuts downstream AIs must avoid (such as replacing custom `cubic-bezier` with `ease`, removing `overflow: hidden` wrappers, or switching GPU transforms to layout properties).
-  - **Ready-to-Paste AI Prompt**: A concise prompt block the user can copy directly alongside `minimal/` and `SPEC.md` when instructing another AI.
-- **`meta.json` required fields**: `id`, `name`, `slug`, `created_at`, `category`, `tags`, `tech_stack`, `dependencies`, `trigger_type`, `source_type`, `preview_entry`, `minimal_entry`.
+- **`minimal/` 中的样式与动效参数**。移除调参面板和演示页面的外围代码。将所有可调整的视觉与动效参数（颜色、时长、缓动、模糊、缩放、间距等）集中定义为 CSS 自定义属性，统一放在文件顶部的一个 `:root` 代码块中。用行内注释标明哪些变量可以安全调整，哪些结构或物理逻辑是效果成立的关键。
+- **`SPEC.md` 必须包含以下内容**。
+  - 用一句话概括视觉目标，并准确指出实现核心效果所依赖的 DOM 节点、CSS 规则和 JavaScript 触发点。
+  - 列出可调参数表，注明每个参数对应的 `:root` 变量和用户确认的默认值。
+  - 说明外部依赖、离线运行条件和浏览器限制。
+  - **禁止改动的关键细节**。明确列出其他 AI 复现时必须避免的简化做法，例如把自定义 `cubic-bezier` 替换为 `ease`、移除带有 `overflow: hidden` 的外层容器，或改用影响布局的属性来替代 GPU 加速的变换。
+  - **可直接粘贴的 AI 提示词**。提供一段简短的提示词，方便用户连同 `minimal/` 和 `SPEC.md` 一起交给其他 AI。
+- **`meta.json` 必填字段**为 `id`、`name`、`slug`、`created_at`、`category`、`tags`、`tech_stack`、`dependencies`、`trigger_type`、`source_type`、`preview_entry` 和 `minimal_entry`。
 
-## Gotchas
+## 注意事项
 
-- Never claim that saying `清理` physically erases earlier chat messages; explain transparently that it clears sandbox temp files and resets logical focus, and recommend a new chat periodically.
-- Never rely on remote CDN links as the sole runtime dependency in offline preview ZIPs; vendor necessary libraries locally so archived ZIPs remain runnable years later.
-- Never skip programmatic syntax verification of generated JS and exported minimal code before delivering a ZIP.
+- 不要声称 `清理` 能删除之前的聊天记录。向用户说明，该口令只会清除沙箱临时文件，并让后续分析聚焦于新案例。建议用户定期开启新对话。
+- 离线预览包不能仅依赖远程 CDN 链接加载运行所需的库。将必要的库随包保存在本地，确保归档多年后仍可运行。
+- 每次交付 ZIP 包前，都必须用程序检查生成的 JavaScript 和导出的最小代码是否存在语法错误。
