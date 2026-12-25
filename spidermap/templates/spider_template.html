@@ -1,0 +1,2358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>__SPIDER_PAGE_TITLE__</title>
+  <style>
+    /* ========================================================================
+       Glacier Glass ("冰川玻璃") Design Tokens — aligned with token-inference
+       ======================================================================== */
+    :root {
+      --bg-void: #edf2f7;
+      --bg-page: #f3f5f9;
+      --bg-panel: rgba(255, 255, 255, 0.88);
+      --bg-panel-solid: rgba(255, 255, 255, 0.96);
+      --bg-input: rgba(255, 255, 255, 0.94);
+      --border-subtle: rgba(37, 99, 235, 0.18);
+      --border-ui: rgba(15, 23, 42, 0.08);
+      --border-active: rgba(37, 99, 235, 0.55);
+
+      --accent: #2563eb;
+      --accent-rgb: 37, 99, 235;
+      --accent-soft: #3b82f6;
+      --accent-ice: #60d5ff;
+      --accent-deep: #1e3a8a;
+      --accent-contrast: #ffffff;
+
+      --ui-grad-start: #1d4ed8;
+      --ui-grad-mid: #2563eb;
+      --ui-grad-end: #3b82f6;
+
+      --text-cool: #0f172a;
+      --text-dim: #64748b;
+      --text-muted: #94a3b8;
+
+      --wire-color: rgba(37, 99, 235, 0.13);
+      --core-inner: rgba(59, 130, 246, 0.16);
+      --core-outer: rgba(14, 165, 233, 0.04);
+      --card-shadow: 0 12px 32px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.03);
+      --glass-shadow: 0 16px 40px rgba(30, 58, 138, 0.09), 0 1px 3px rgba(37, 99, 235, 0.08);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", "SF Mono", "Cascadia Code", ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      color: var(--text-cool);
+      background:
+        radial-gradient(circle at 18% 15%, rgba(96, 213, 255, 0.18), transparent 42%),
+        radial-gradient(circle at 82% 80%, rgba(37, 99, 235, 0.11), transparent 46%),
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.8), transparent 65%),
+        var(--bg-void);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    /* ========================================================================
+       App Shell
+       ======================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Top Glacier Glass Header */
+    .topbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 20px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-gem {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent), var(--accent-ice));
+      box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 750;
+      letter-spacing: -0.015em;
+      color: var(--text-cool);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.09);
+      border: 1px solid rgba(var(--accent-rgb), 0.2);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .brand-meta {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .search-box {
+      position: relative;
+      width: 230px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 7px 30px 7px 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-cool);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 13px;
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 2px 4px;
+      display: none;
+    }
+
+    .search-clear.is-visible {
+      display: block;
+    }
+
+    .segmented-tabs {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      background: rgba(var(--accent-rgb), 0.06);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn.is-active {
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
+    }
+
+    .btn-glass {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel-solid);
+      color: var(--text-cool);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-glass:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      border: none;
+      background: linear-gradient(135deg, var(--ui-grad-start), var(--ui-grad-mid), var(--ui-grad-end));
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.28);
+      transition: transform 0.15s ease, filter 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.07);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* Filter Subbar */
+    .filter-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 20px;
+      background: rgba(255, 255, 255, 0.74);
+      border-bottom: 1px solid rgba(37, 99, 235, 0.12);
+      overflow-x: auto;
+      z-index: 25;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .filter-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 2px;
+      white-space: nowrap;
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(37, 99, 235, 0.16);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-dim);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--border-active);
+      color: var(--text-cool);
+    }
+
+    .chip-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(var(--accent-rgb), 0.25);
+    }
+
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .chip-btn.is-active .chip-dot {
+      background: #ffffff !important;
+    }
+
+    /* ========================================================================
+       Main Workspace: GPU-Isolated Spiderweb Canvas + Right Glacier Drawer
+       ======================================================================== */
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-pane {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      contain: strict;
+    }
+
+    /* Spiderweb SVG Container */
+    .spider-canvas-wrap {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      background-image: radial-gradient(rgba(37, 99, 235, 0.11) 1px, transparent 1px);
+      background-size: 28px 28px;
+      transform: translateZ(0);
+    }
+
+    .spider-canvas-wrap.is-dragging {
+      cursor: grabbing;
+    }
+
+    /* Pause ambient animations & hit-testing while zooming/panning for locked 60-120fps */
+    .spider-canvas-wrap.is-interacting .center-pulse,
+    .spider-canvas-wrap.is-interacting .edge-path.is-active {
+      animation-play-state: paused;
+    }
+
+    .spider-canvas-wrap.is-dragging #layerNodes,
+    .spider-canvas-wrap.is-dragging #layerSectors {
+      pointer-events: none;
+    }
+
+    #spiderSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      will-change: transform;
+      transform: translateZ(0);
+    }
+
+    /* SVG Elements — Zero feDropShadow filters for 10x faster vector compositing */
+    .web-ring-arc {
+      fill: none;
+      stroke: rgba(37, 99, 235, 0.17);
+      stroke-width: 1.35;
+    }
+
+    .web-ring-arc.ring-inner {
+      stroke: rgba(37, 99, 235, 0.26);
+      fill: rgba(59, 130, 246, 0.03);
+    }
+
+    .web-ring-arc.ring-middle {
+      stroke: rgba(37, 99, 235, 0.17);
+      stroke-dasharray: 6 5;
+    }
+
+    .web-ring-arc.ring-outer {
+      stroke: rgba(37, 99, 235, 0.13);
+      stroke-dasharray: 3 6;
+    }
+
+    .web-spoke {
+      stroke: rgba(37, 99, 235, 0.16);
+      stroke-width: 1.2;
+    }
+
+    .ring-axis-label {
+      font-size: 12px;
+      font-weight: 700;
+      fill: rgba(37, 99, 235, 0.56);
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+
+    .sector-wedge {
+      fill: transparent;
+      pointer-events: none;
+    }
+
+    .sector-wedge.is-highlighted {
+      fill: rgba(37, 99, 235, 0.055);
+    }
+
+    .sector-badge-g {
+      cursor: pointer;
+    }
+
+    .sector-badge-shadow {
+      fill: rgba(15, 23, 42, 0.06);
+      pointer-events: none;
+    }
+
+    .sector-badge-rect {
+      fill: rgba(255, 255, 255, 0.94);
+      stroke: rgba(37, 99, 235, 0.28);
+      stroke-width: 1.3;
+    }
+
+    .sector-badge-g:hover .sector-badge-rect,
+    .sector-badge-g.is-active .sector-badge-rect {
+      fill: #2563eb;
+      stroke: #1d4ed8;
+    }
+
+    .sector-badge-title {
+      font-size: 14px;
+      font-weight: 750;
+      fill: #0f172a;
+      text-anchor: middle;
+    }
+
+    .sector-badge-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      fill: #64748b;
+      text-anchor: middle;
+    }
+
+    .sector-badge-g:hover .sector-badge-title,
+    .sector-badge-g.is-active .sector-badge-title {
+      fill: #ffffff;
+    }
+
+    .sector-badge-g:hover .sector-badge-sub,
+    .sector-badge-g.is-active .sector-badge-sub {
+      fill: rgba(255, 255, 255, 0.85);
+    }
+
+    /* Edges */
+    .edge-path {
+      fill: none;
+      stroke: rgba(37, 99, 235, 0.16);
+      stroke-width: 1.3;
+      pointer-events: none;
+    }
+
+    .edge-path.is-strong {
+      stroke: rgba(37, 99, 235, 0.28);
+      stroke-width: 1.7;
+    }
+
+    .edge-path.is-dimmed {
+      opacity: 0.05;
+    }
+
+    .edge-path.is-active {
+      opacity: 1;
+      stroke: #2563eb;
+      stroke-width: 2.5;
+      stroke-dasharray: 8 5;
+      animation: dashFlow 1.2s linear infinite;
+    }
+
+    .edges-hidden .edge-path:not(.is-active) {
+      opacity: 0;
+    }
+
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 26; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .radial-tether {
+      fill: none;
+      stroke: rgba(37, 99, 235, 0.12);
+      stroke-width: 1;
+      pointer-events: none;
+    }
+
+    .radial-tether.is-active {
+      stroke: rgba(37, 99, 235, 0.55);
+      stroke-width: 1.8;
+    }
+
+    .radial-tether.is-dimmed {
+      opacity: 0.1;
+    }
+
+    /* Nodes — Lightweight crisp vector shadow instead of heavy SVG Gaussian blur */
+    .node-g {
+      cursor: pointer;
+    }
+
+    .node-g.is-dimmed {
+      opacity: 0.2;
+    }
+
+    .node-shadow {
+      fill: rgba(15, 23, 42, 0.065);
+      pointer-events: none;
+    }
+
+    .node-pill {
+      fill: rgba(255, 255, 255, 0.94);
+      stroke: rgba(37, 99, 235, 0.24);
+      stroke-width: 1.35;
+    }
+
+    .node-g[data-ring="inner"] .node-pill {
+      fill: rgba(255, 255, 255, 0.99);
+      stroke: rgba(37, 99, 235, 0.38);
+      stroke-width: 1.65;
+    }
+
+    .node-g:hover .node-pill {
+      stroke: #2563eb;
+      stroke-width: 2.3;
+      fill: #f8fbff;
+    }
+
+    .node-g:hover .node-shadow {
+      fill: rgba(37, 99, 235, 0.16);
+    }
+
+    .node-g.is-selected .node-pill {
+      fill: #2563eb;
+      stroke: #1e3a8a;
+      stroke-width: 2.4;
+    }
+
+    .node-g.is-selected .node-shadow {
+      fill: rgba(37, 99, 235, 0.28);
+    }
+
+    .node-g.is-neighbor .node-pill {
+      fill: #eff6ff;
+      stroke: #2563eb;
+      stroke-width: 2;
+    }
+
+    .node-g.is-search-hit .node-pill {
+      fill: #eff6ff;
+      stroke: #0284c7;
+      stroke-width: 2.4;
+    }
+
+    .node-label {
+      font-size: 12.5px;
+      font-weight: 650;
+      fill: #0f172a;
+      pointer-events: none;
+    }
+
+    .node-g[data-ring="inner"] .node-label {
+      font-weight: 750;
+      font-size: 13px;
+    }
+
+    .node-g.is-selected .node-label {
+      fill: #ffffff;
+    }
+
+    .node-g.is-selected .node-heat-dot {
+      fill: #60d5ff !important;
+    }
+
+    /* Center Anchor Node */
+    .center-g {
+      cursor: pointer;
+    }
+
+    .center-pulse {
+      fill: rgba(59, 130, 246, 0.14);
+      animation: glacierPulse 3.6s ease-in-out infinite;
+      transform-origin: 0px 0px;
+    }
+
+    @keyframes glacierPulse {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.13); opacity: 0.25; }
+    }
+
+    /* Floating Canvas Controls — No live backdrop-filter over moving SVG to avoid GPU stalls */
+    .canvas-hud-bottom {
+      position: absolute;
+      left: 18px;
+      bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 15;
+    }
+
+    .hud-glass-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--card-shadow);
+    }
+
+    .hud-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-cool);
+      font-size: 12.5px;
+      font-weight: 650;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .hud-btn:hover {
+      background: rgba(var(--accent-rgb), 0.1);
+      color: var(--accent);
+    }
+
+    .hud-btn.is-active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .zoom-readout {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-dim);
+      padding: 0 6px;
+      min-width: 44px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 13px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--card-shadow);
+      font-size: 11.5px;
+      color: var(--text-dim);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* ========================================================================
+       Card Directory View (Alternative to Spiderweb)
+       ======================================================================== */
+    .cards-view {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      padding: 22px 26px 48px;
+      display: none;
+    }
+
+    .cards-view.is-visible {
+      display: block;
+    }
+
+    .sector-section {
+      margin-bottom: 26px;
+    }
+
+    .sector-section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .sector-section-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 750;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sector-section-head span {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .concept-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--card-shadow);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .concept-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .concept-card.is-selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.22);
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 750;
+      color: var(--text-cool);
+    }
+
+    .card-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .card-def {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #334155;
+    }
+
+    .card-use {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-dim);
+    }
+
+    /* ========================================================================
+       Right Glacier Glass Detail Drawer (Flexbox Scroll-Safe)
+       ======================================================================== */
+    .detail-drawer {
+      width: 376px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: rgba(255, 255, 255, 0.92);
+      border-left: 1px solid var(--border-subtle);
+      box-shadow: -8px 0 28px rgba(15, 23, 42, 0.05);
+      z-index: 20;
+    }
+
+    .drawer-header {
+      flex-shrink: 0;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-header h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 750;
+      color: var(--text-cool);
+    }
+
+    .drawer-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 16px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .drawer-body > * {
+      flex-shrink: 0;
+    }
+
+    .drawer-footer {
+      flex-shrink: 0;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.86);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 650;
+      border: 1px solid transparent;
+    }
+
+    .badge-ring-inner {
+      background: rgba(37, 99, 235, 0.12);
+      color: #1d4ed8;
+      border-color: rgba(37, 99, 235, 0.26);
+    }
+
+    .badge-ring-middle {
+      background: rgba(2, 132, 199, 0.11);
+      color: #0369a1;
+      border-color: rgba(2, 132, 199, 0.25);
+    }
+
+    .badge-ring-outer {
+      background: rgba(99, 102, 241, 0.11);
+      color: #4338ca;
+      border-color: rgba(99, 102, 241, 0.25);
+    }
+
+    .badge-heat-hot {
+      background: rgba(14, 165, 233, 0.12);
+      color: #0284c7;
+      border-color: rgba(14, 165, 233, 0.28);
+    }
+
+    .badge-heat-classic {
+      background: rgba(15, 23, 42, 0.06);
+      color: #475569;
+      border-color: rgba(15, 23, 42, 0.1);
+    }
+
+    .badge-rel {
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--accent);
+      border-color: rgba(37, 99, 235, 0.22);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    .detail-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-cool);
+      line-height: 1.25;
+    }
+
+    .detail-subtitle {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 13px 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+    }
+
+    .glass-card-label {
+      font-size: 11px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .glass-card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #1e293b;
+    }
+
+    .related-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .rel-node-btn {
+      border: 1px solid rgba(37, 99, 235, 0.24);
+      background: rgba(239, 246, 255, 0.85);
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .rel-node-btn:hover {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+
+    .source-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .source-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-dim);
+    }
+
+    .source-num {
+      flex-shrink: 0;
+      display: inline-grid;
+      place-items: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 6px;
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .source-item a {
+      color: #1d4ed8;
+      text-decoration: none;
+      word-break: break-word;
+    }
+
+    .source-item a:hover {
+      text-decoration: underline;
+    }
+
+    .overview-box {
+      white-space: pre-line;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #334155;
+      margin: 0;
+    }
+
+    .mini-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mini-stat {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .mini-stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-stat-lbl {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .footer-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        flex-direction: column;
+      }
+      .detail-drawer {
+        width: 100%;
+        height: 44vh;
+        border-left: none;
+        border-top: 1px solid var(--border-subtle);
+      }
+      .search-box {
+        width: 160px;
+      }
+      .legend-pill {
+        display: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar { flex-direction: column; align-items: stretch; padding: 8px 12px; gap: 7px; }
+      .topbar-controls { flex-wrap: wrap; gap: 6px; }
+      .search-box { flex: 1 1 120px; min-width: 112px; }
+      .brand-meta { display: none; }
+      .filter-bar { padding: 6px 12px; }
+      .detail-drawer { height: 46%; }
+      .drawer-header { padding: 8px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Glacier Glass Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-gem" title="spidermap 蛛网广度研究">✦</div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 id="pageTitle">蛛网广度图谱</h1>
+            <span class="stat-pill" id="statSummary"></span>
+          </div>
+          <p class="brand-meta" id="metaLine">冰川玻璃离线交互图谱 · 点击任意节点查看定义、用途与跨区关联</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="search-box">
+          <span class="search-icon">⌕</span>
+          <input id="searchInput" type="text" placeholder="搜索概念、用途或标签..." autocomplete="off" />
+          <button id="searchClear" class="search-clear" title="清空搜索">✕</button>
+        </div>
+
+        <div class="segmented-tabs" role="tablist">
+          <button id="tabSpider" class="tab-btn is-active" role="tab">蛛网图谱</button>
+          <button id="tabCards" class="tab-btn" role="tab">卡片全景</button>
+        </div>
+
+        <button id="btnExportChecklist" class="btn-glass" title="复制当前筛选概念为 Markdown 学习清单">导出清单</button>
+      </div>
+    </header>
+
+    <!-- Ring & Sector Filter Bar -->
+    <div class="filter-bar">
+      <div class="filter-group" id="ringFilters">
+        <span class="filter-label">圈层</span>
+        <button class="chip-btn is-active" data-ring="all">全部</button>
+        <button class="chip-btn" data-ring="inner">内圈 · 必知底座</button>
+        <button class="chip-btn" data-ring="middle">中圈 · 实战生态</button>
+        <button class="chip-btn" data-ring="outer">外圈 · 前沿与易混</button>
+      </div>
+
+      <div class="filter-group" id="sectorFilters">
+        <span class="filter-label">扇区</span>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <section class="stage-pane">
+        <!-- Interactive Spiderweb View -->
+        <div id="spiderCanvasWrap" class="spider-canvas-wrap">
+          <svg id="spiderSvg" viewBox="-840 -840 1680 1680" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="glacierCenterGrad" cx="35%" cy="30%" r="75%">
+                <stop offset="0%" stop-color="#60d5ff" />
+                <stop offset="48%" stop-color="#2563eb" />
+                <stop offset="100%" stop-color="#1e3a8a" />
+              </radialGradient>
+              <radialGradient id="glacierCenterGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="55%" stop-color="rgba(37, 99, 235, 0.24)" />
+                <stop offset="100%" stop-color="rgba(37, 99, 235, 0)" />
+              </radialGradient>
+              <radialGradient id="glacierAmbient" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(59, 130, 246, 0.14)" />
+                <stop offset="60%" stop-color="rgba(14, 165, 233, 0.04)" />
+                <stop offset="100%" stop-color="rgba(237, 242, 247, 0)" />
+              </radialGradient>
+            </defs>
+            <g id="viewportGroup">
+              <circle cx="0" cy="0" r="760" fill="url(#glacierAmbient)" />
+              <g id="layerWedges"></g>
+              <g id="layerWeb"></g>
+              <g id="layerTethers"></g>
+              <g id="layerEdges"></g>
+              <g id="layerSectors"></g>
+              <g id="layerNodes"></g>
+              <g id="layerCenter"></g>
+            </g>
+          </svg>
+
+          <!-- Bottom-left Glacier HUD -->
+          <div class="canvas-hud-bottom">
+            <div class="hud-glass-bar">
+              <button id="btnZoomIn" class="hud-btn" title="放大">＋</button>
+              <span id="zoomReadout" class="zoom-readout">100%</span>
+              <button id="btnZoomOut" class="hud-btn" title="缩小">－</button>
+              <button id="btnResetView" class="hud-btn" title="适应画布">重置视角</button>
+              <button id="btnToggleEdges" class="hud-btn is-active" title="切换显示跨区连线">跨区连线</button>
+            </div>
+            <div class="legend-pill">
+              <span class="legend-item">节点颜色按扇区划分</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#0ea5e9;"></span>近期热词</span>
+              <span>以鼠标为中心平滑缩放 · 拖拽平移 · 点击节点深读</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Directory View -->
+        <div id="cardsView" class="cards-view"></div>
+      </section>
+
+      <!-- Right Frosted-Glass Detail Drawer -->
+      <aside class="detail-drawer">
+        <div class="drawer-header">
+          <h3 id="drawerHeaderTitle">知识图谱总览</h3>
+          <button id="btnRandomNode" class="btn-glass" style="padding:4px 10px;font-size:11.5px;">随机探索</button>
+        </div>
+
+        <div id="drawerBody" class="drawer-body"></div>
+
+        <div id="drawerFooter" class="drawer-footer"></div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    window.SPIDER_DATA = /*__SPIDER_DATA_PLACEHOLDER__*/;
+  </script>
+
+  <script>
+    (() => {
+      const DATA = window.SPIDER_DATA || {
+        title: '蛛网广度图谱',
+        centerLabel: '中心主题',
+        meta: {},
+        overview: '',
+        sectors: [],
+        nodes: [],
+        edges: [],
+        sources: [],
+        stats: { total: 0, sectors: 0, edges: 0, sources: 0, rings: { inner: 0, middle: 0, outer: 0 } }
+      };
+
+      const SECTOR_COLORS = [
+        '#2563eb', // Glacier Royal
+        '#0284c7', // Ice Cyan
+        '#4f46e5', // Deep Indigo
+        '#0d9488', // Frost Teal
+        '#6366f1', // Arctic Violet
+        '#0369a1', // Slate Azure
+        '#1d4ed8', // Cobalt
+        '#0891b2'  // Glacial Aqua
+      ];
+
+      const RING_META = {
+        inner:  { label: '内圈 · 必知底座', short: '内圈底座', r: 225, badgeClass: 'badge-ring-inner' },
+        middle: { label: '中圈 · 实战生态', short: '中圈实战', r: 425, badgeClass: 'badge-ring-middle' },
+        outer:  { label: '外圈 · 前沿与易混', short: '外圈前沿', r: 625, badgeClass: 'badge-ring-outer' }
+      };
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const MIN_SCALE = 0.42;
+      const MAX_SCALE = 3.0;
+
+      const state = {
+        viewMode: 'spider',
+        activeRing: 'all',
+        activeSector: 'all',
+        searchQuery: '',
+        selectedNodeId: null,
+        showEdges: true,
+        // Current rendered camera
+        scale: 1,
+        tx: 0,
+        ty: 0,
+        // Target camera for silky-smooth rAF damped zoom/reset
+        targetScale: 1,
+        targetTx: 0,
+        targetTy: 0
+      };
+
+      const nodeMap = new Map();
+      const sourceMap = new Map();
+      const adjMap = new Map();
+
+      DATA.sources.forEach(s => sourceMap.set(s.id, s));
+      DATA.nodes.forEach(n => {
+        nodeMap.set(n.id, n);
+        adjMap.set(n.id, []);
+      });
+      DATA.edges.forEach((e, idx) => {
+        e._idx = idx;
+        if (adjMap.has(e.source)) adjMap.get(e.source).push({ neighborId: e.target, edge: e });
+        if (adjMap.has(e.target)) adjMap.get(e.target).push({ neighborId: e.source, edge: e });
+      });
+
+      // DOM refs
+      const els = {
+        pageTitle: document.getElementById('pageTitle'),
+        statSummary: document.getElementById('statSummary'),
+        metaLine: document.getElementById('metaLine'),
+        searchInput: document.getElementById('searchInput'),
+        searchClear: document.getElementById('searchClear'),
+        tabSpider: document.getElementById('tabSpider'),
+        tabCards: document.getElementById('tabCards'),
+        btnExportChecklist: document.getElementById('btnExportChecklist'),
+        ringFilters: document.getElementById('ringFilters'),
+        sectorFilters: document.getElementById('sectorFilters'),
+        spiderCanvasWrap: document.getElementById('spiderCanvasWrap'),
+        spiderSvg: document.getElementById('spiderSvg'),
+        viewportGroup: document.getElementById('viewportGroup'),
+        layerWedges: document.getElementById('layerWedges'),
+        layerWeb: document.getElementById('layerWeb'),
+        layerTethers: document.getElementById('layerTethers'),
+        layerEdges: document.getElementById('layerEdges'),
+        layerSectors: document.getElementById('layerSectors'),
+        layerNodes: document.getElementById('layerNodes'),
+        layerCenter: document.getElementById('layerCenter'),
+        cardsView: document.getElementById('cardsView'),
+        drawerHeaderTitle: document.getElementById('drawerHeaderTitle'),
+        drawerBody: document.getElementById('drawerBody'),
+        drawerFooter: document.getElementById('drawerFooter'),
+        btnRandomNode: document.getElementById('btnRandomNode'),
+        btnZoomIn: document.getElementById('btnZoomIn'),
+        btnZoomOut: document.getElementById('btnZoomOut'),
+        btnResetView: document.getElementById('btnResetView'),
+        btnToggleEdges: document.getElementById('btnToggleEdges'),
+        zoomReadout: document.getElementById('zoomReadout'),
+        toast: document.getElementById('toast')
+      };
+
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('is-visible');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => els.toast.classList.remove('is-visible'), 2200);
+      }
+
+      async function copyText(text, successMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            if (!document.execCommand('copy')) throw new Error('copy failed');
+            showToast(successMsg);
+          } catch {
+            showToast('复制失败，请检查浏览器剪贴板权限');
+          } finally {
+            ta.remove();
+          }
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function estimateTextWidth(str) {
+        let w = 0;
+        for (const ch of str) {
+          w += ch.charCodeAt(0) > 255 ? 13 : 7.5;
+        }
+        return w;
+      }
+
+      // Compute non-overlapping radial coordinates for all nodes
+      function computeLayout() {
+        const sectorCount = Math.max(DATA.sectors.length, 1);
+        const stepAngle = (Math.PI * 2) / sectorCount;
+        const startOffset = -Math.PI / 2;
+
+        DATA.sectors.forEach((sec, idx) => {
+          sec.color = SECTOR_COLORS[idx % SECTOR_COLORS.length];
+          sec.angleStart = startOffset + idx * stepAngle - stepAngle / 2;
+          sec.angleCenter = startOffset + idx * stepAngle;
+          sec.angleEnd = startOffset + idx * stepAngle + stepAngle / 2;
+        });
+
+        const buckets = new Map();
+        DATA.nodes.forEach(n => {
+          const key = `${n.sectorIndex}:${n.ring}`;
+          if (!buckets.has(key)) buckets.set(key, []);
+          buckets.get(key).push(n);
+        });
+
+        DATA.sectors.forEach((sec, sIdx) => {
+          ['inner', 'middle', 'outer'].forEach(ringKey => {
+            const list = buckets.get(`${sIdx}:${ringKey}`) || [];
+            const baseR = RING_META[ringKey].r;
+            const count = list.length;
+            const usableSpan = stepAngle * (ringKey === 'inner' ? 0.56 : ringKey === 'middle' ? 0.68 : 0.62);
+
+            list.forEach((node, i) => {
+              let angle = sec.angleCenter;
+              if (count > 1) {
+                const frac = i / (count - 1) - 0.5;
+                angle = sec.angleCenter + frac * usableSpan;
+              }
+              let rOffset = 0;
+              if (ringKey === 'inner' && count >= 2) {
+                rOffset = i % 2 === 0 ? -18 : 22;
+              } else if (ringKey === 'middle' && count >= 3) {
+                rOffset = i % 2 === 0 ? -30 : 28;
+              } else if (ringKey === 'outer' && count >= 2) {
+                rOffset = i % 2 === 0 ? -20 : 24;
+              }
+              const r = baseR + rOffset;
+              node.x = Math.cos(angle) * r;
+              node.y = Math.sin(angle) * r;
+              node.angle = angle;
+              node.r = r;
+              node.color = sec.color;
+              node.pillW = Math.max(92, Math.min(182, estimateTextWidth(node.name) + 34));
+              node.pillH = ringKey === 'inner' ? 32 : 29;
+            });
+          });
+        });
+      }
+
+      function renderHeader() {
+        els.pageTitle.textContent = DATA.title;
+        const st = DATA.stats;
+        els.statSummary.textContent = `${st.total} 概念 · ${st.sectors} 扇区 · ${st.edges} 关联`;
+
+        const metaParts = Object.entries(DATA.meta || {}).map(([k, v]) => `${k}：${v}`);
+        if (metaParts.length) {
+          els.metaLine.textContent = metaParts.join('  |  ');
+        }
+
+        const existingChips = els.sectorFilters.querySelectorAll('.chip-btn');
+        existingChips.forEach(c => c.remove());
+
+        const allBtn = document.createElement('button');
+        allBtn.className = 'chip-btn is-active';
+        allBtn.dataset.sector = 'all';
+        allBtn.textContent = '全扇区';
+        els.sectorFilters.appendChild(allBtn);
+
+        DATA.sectors.forEach(sec => {
+          const btn = document.createElement('button');
+          btn.className = 'chip-btn';
+          btn.dataset.sector = sec.id;
+          btn.innerHTML = `<span class="chip-dot" style="background:${sec.color}"></span>${escapeHtml(sec.name)}`;
+          els.sectorFilters.appendChild(btn);
+        });
+      }
+
+      function renderSpiderweb() {
+        els.layerWedges.innerHTML = '';
+        els.layerWeb.innerHTML = '';
+        els.layerTethers.innerHTML = '';
+        els.layerEdges.innerHTML = '';
+        els.layerSectors.innerHTML = '';
+        els.layerNodes.innerHTML = '';
+        els.layerCenter.innerHTML = '';
+
+        const sectorCount = Math.max(DATA.sectors.length, 1);
+        const outerWebR = 680;
+
+        // 1. Sector Wedges + Radial Spokes
+        DATA.sectors.forEach(sec => {
+          const x1 = Math.cos(sec.angleStart) * outerWebR;
+          const y1 = Math.sin(sec.angleStart) * outerWebR;
+          const x2 = Math.cos(sec.angleEnd) * outerWebR;
+          const y2 = Math.sin(sec.angleEnd) * outerWebR;
+
+          els.layerWedges.appendChild(svgEl('path', {
+            class: 'sector-wedge',
+            'data-sector': sec.id,
+            d: `M 0 0 L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${outerWebR} ${outerWebR} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`
+          }));
+
+          els.layerWeb.appendChild(svgEl('line', {
+            class: 'web-spoke',
+            x1: 0, y1: 0,
+            x2: x1.toFixed(1), y2: y1.toFixed(1)
+          }));
+        });
+
+        // 2. Concave Spiderweb Silk Rings
+        const ringsToDraw = [
+          { key: 'inner', r: RING_META.inner.r, sag: 0.94 },
+          { key: 'middle', r: RING_META.middle.r, sag: 0.955 },
+          { key: 'outer', r: RING_META.outer.r, sag: 0.965 },
+          { key: 'rim', r: outerWebR, sag: 0.975 }
+        ];
+
+        ringsToDraw.forEach(ringObj => {
+          let d = '';
+          for (let i = 0; i < sectorCount; i++) {
+            const sec = DATA.sectors[i];
+            const a1 = sec.angleStart;
+            const aMid = sec.angleCenter;
+            const a2 = sec.angleEnd;
+            const sx = Math.cos(a1) * ringObj.r;
+            const sy = Math.sin(a1) * ringObj.r;
+            const cx = Math.cos(aMid) * ringObj.r * ringObj.sag;
+            const cy = Math.sin(aMid) * ringObj.r * ringObj.sag;
+            const ex = Math.cos(a2) * ringObj.r;
+            const ey = Math.sin(a2) * ringObj.r;
+            if (i === 0) d += `M ${sx.toFixed(1)} ${sy.toFixed(1)} `;
+            d += `Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)} `;
+          }
+          d += 'Z';
+          els.layerWeb.appendChild(svgEl('path', {
+            class: `web-ring-arc ring-${ringObj.key}`,
+            d
+          }));
+        });
+
+        const labelAngle = DATA.sectors.length ? DATA.sectors[0].angleEnd : -Math.PI / 6;
+        ['inner', 'middle', 'outer'].forEach(rKey => {
+          const r = RING_META[rKey].r;
+          const lx = Math.cos(labelAngle) * (r + 12);
+          const ly = Math.sin(labelAngle) * (r + 12);
+          const txt = svgEl('text', {
+            class: 'ring-axis-label',
+            x: lx.toFixed(1),
+            y: ly.toFixed(1),
+            'text-anchor': lx >= 0 ? 'start' : 'end'
+          });
+          txt.textContent = RING_META[rKey].short;
+          els.layerWeb.appendChild(txt);
+        });
+
+        // 3. Sector Outer Badges (pure vector shadow, zero SVG blur filter)
+        DATA.sectors.forEach(sec => {
+          const br = 744;
+          const bx = Math.cos(sec.angleCenter) * br;
+          const by = Math.sin(sec.angleCenter) * br;
+          const badgeW = Math.max(146, estimateTextWidth(sec.name) + 46);
+          const badgeH = sec.subtitle ? 44 : 32;
+
+          const g = svgEl('g', {
+            class: 'sector-badge-g',
+            'data-sector': sec.id,
+            transform: `translate(${bx.toFixed(1)}, ${by.toFixed(1)})`
+          });
+
+          g.appendChild(svgEl('rect', {
+            class: 'sector-badge-shadow',
+            x: (-badgeW / 2).toFixed(1),
+            y: (-badgeH / 2 + 4).toFixed(1),
+            width: badgeW.toFixed(1),
+            height: badgeH,
+            rx: 12
+          }));
+
+          g.appendChild(svgEl('rect', {
+            class: 'sector-badge-rect',
+            x: (-badgeW / 2).toFixed(1),
+            y: (-badgeH / 2).toFixed(1),
+            width: badgeW.toFixed(1),
+            height: badgeH,
+            rx: 12
+          }));
+
+          const titleEl = svgEl('text', {
+            class: 'sector-badge-title',
+            x: 0,
+            y: sec.subtitle ? -3 : 5
+          });
+          titleEl.textContent = sec.name;
+          g.appendChild(titleEl);
+
+          if (sec.subtitle) {
+            const subEl = svgEl('text', {
+              class: 'sector-badge-sub',
+              x: 0,
+              y: 13
+            });
+            subEl.textContent = sec.subtitle;
+            g.appendChild(subEl);
+          }
+
+          g.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.activeSector = state.activeSector === sec.id ? 'all' : sec.id;
+            syncFiltersUI();
+            selectNode(null);
+          });
+          els.layerSectors.appendChild(g);
+        });
+
+        // 4. Radial Tethers
+        DATA.nodes.forEach(node => {
+          els.layerTethers.appendChild(svgEl('line', {
+            class: 'radial-tether',
+            'data-node': node.id,
+            x1: 0, y1: 0,
+            x2: node.x.toFixed(1), y2: node.y.toFixed(1)
+          }));
+        });
+
+        // 5. Cross-Concept Curved Silk Edges
+        DATA.edges.forEach((edge, idx) => {
+          const s = nodeMap.get(edge.source);
+          const t = nodeMap.get(edge.target);
+          if (!s || !t) return;
+          const mx = (s.x + t.x) * 0.34;
+          const my = (s.y + t.y) * 0.34;
+          els.layerEdges.appendChild(svgEl('path', {
+            class: `edge-path${edge.strong ? ' is-strong' : ''}`,
+            'data-edge-idx': idx,
+            'data-source': edge.source,
+            'data-target': edge.target,
+            d: `M ${s.x.toFixed(1)} ${s.y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${t.x.toFixed(1)} ${t.y.toFixed(1)}`
+          }));
+        });
+
+        // 6. Concept Glass Pill Nodes (pure vector shadow, zero SVG blur filter)
+        DATA.nodes.forEach(node => {
+          const g = svgEl('g', {
+            class: 'node-g',
+            'data-id': node.id,
+            'data-ring': node.ring,
+            'data-sector': node.sectorId,
+            transform: `translate(${node.x.toFixed(1)}, ${node.y.toFixed(1)})`
+          });
+
+          const w = node.pillW;
+          const h = node.pillH;
+
+          g.appendChild(svgEl('rect', {
+            class: 'node-shadow',
+            x: (-w / 2).toFixed(1),
+            y: (-h / 2 + 3.5).toFixed(1),
+            width: w.toFixed(1),
+            height: h,
+            rx: (h / 2).toFixed(1)
+          }));
+
+          g.appendChild(svgEl('rect', {
+            class: 'node-pill',
+            x: (-w / 2).toFixed(1),
+            y: (-h / 2).toFixed(1),
+            width: w.toFixed(1),
+            height: h,
+            rx: (h / 2).toFixed(1)
+          }));
+
+          const isHot = node.heat && node.heat.includes('热');
+          g.appendChild(svgEl('circle', {
+            class: 'node-heat-dot',
+            cx: (-w / 2 + 13).toFixed(1),
+            cy: 0,
+            r: 4,
+            fill: isHot ? '#0ea5e9' : node.color
+          }));
+
+          const lbl = svgEl('text', {
+            class: 'node-label',
+            x: (-w / 2 + 23).toFixed(1),
+            y: 4.5
+          });
+          lbl.textContent = node.name.length > 12 ? node.name.slice(0, 11) + '…' : node.name;
+          g.appendChild(lbl);
+
+          g.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectNode(node.id);
+          });
+
+          g.addEventListener('mouseenter', () => {
+            if (!state.selectedNodeId) highlightFocus(node.id);
+          });
+
+          g.addEventListener('mouseleave', () => {
+            if (!state.selectedNodeId) applyVisualState();
+          });
+
+          els.layerNodes.appendChild(g);
+        });
+
+        // 7. Center Glacier Medallion (radialGradient glow instead of feDropShadow)
+        const cg = svgEl('g', { class: 'center-g' });
+        cg.appendChild(svgEl('circle', { cx: 0, cy: 6, r: 96, fill: 'url(#glacierCenterGlow)' }));
+        cg.appendChild(svgEl('circle', { class: 'center-pulse', cx: 0, cy: 0, r: 86 }));
+        cg.appendChild(svgEl('circle', {
+          cx: 0, cy: 0, r: 72,
+          fill: 'url(#glacierCenterGrad)',
+          stroke: 'rgba(255, 255, 255, 0.78)',
+          'stroke-width': 2.5
+        }));
+
+        const labelStr = DATA.centerLabel || '中心主题';
+        const lines = labelStr.length > 7
+          ? [labelStr.slice(0, Math.ceil(labelStr.length / 2)), labelStr.slice(Math.ceil(labelStr.length / 2))]
+          : [labelStr];
+
+        lines.forEach((ln, idx) => {
+          const t = svgEl('text', {
+            x: 0,
+            y: lines.length === 1 ? 6 : (idx === 0 ? -5 : 17),
+            'text-anchor': 'middle',
+            fill: '#ffffff',
+            'font-size': lines.length === 1 ? '17' : '15.5',
+            'font-weight': '800',
+            'letter-spacing': '-0.01em'
+          });
+          t.textContent = ln;
+          cg.appendChild(t);
+        });
+
+        const subCnt = svgEl('text', {
+          x: 0,
+          y: lines.length === 1 ? 28 : 37,
+          'text-anchor': 'middle',
+          fill: 'rgba(255, 255, 255, 0.82)',
+          'font-size': '10.5',
+          'font-weight': '650'
+        });
+        subCnt.textContent = `${DATA.stats.total} CONCEPTS`;
+        cg.appendChild(subCnt);
+
+        cg.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectNode(null);
+        });
+        els.layerCenter.appendChild(cg);
+      }
+
+      function matchesFilters(node) {
+        if (state.activeRing !== 'all' && node.ring !== state.activeRing) return false;
+        if (state.activeSector !== 'all' && node.sectorId !== state.activeSector) return false;
+        if (state.searchQuery) {
+          const q = state.searchQuery.toLowerCase();
+          const hay = [
+            node.name,
+            node.subtitle,
+            node.definition,
+            node.usage,
+            node.heat,
+            node.sectorName,
+            ...(node.relationTags || [])
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }
+
+      function highlightFocus(focusId) {
+        const neighbors = new Set((adjMap.get(focusId) || []).map(x => x.neighborId));
+        els.layerNodes.querySelectorAll('.node-g').forEach(g => {
+          const id = g.dataset.id;
+          g.classList.remove('is-selected', 'is-neighbor', 'is-dimmed');
+          if (id === focusId) {
+            g.classList.add('is-selected');
+          } else if (neighbors.has(id)) {
+            g.classList.add('is-neighbor');
+          } else {
+            g.classList.add('is-dimmed');
+          }
+        });
+
+        els.layerEdges.querySelectorAll('.edge-path').forEach(p => {
+          const hit = p.dataset.source === focusId || p.dataset.target === focusId;
+          p.classList.toggle('is-active', hit);
+          p.classList.toggle('is-dimmed', !hit);
+        });
+
+        els.layerTethers.querySelectorAll('.radial-tether').forEach(l => {
+          const hit = l.dataset.node === focusId;
+          l.classList.toggle('is-active', hit);
+          l.classList.toggle('is-dimmed', !hit);
+        });
+      }
+
+      function applyVisualState() {
+        els.layerEdges.classList.toggle('edges-hidden', !state.showEdges);
+
+        els.layerWedges.querySelectorAll('.sector-wedge').forEach(w => {
+          w.classList.toggle('is-highlighted', state.activeSector !== 'all' && w.dataset.sector === state.activeSector);
+        });
+        els.layerSectors.querySelectorAll('.sector-badge-g').forEach(b => {
+          b.classList.toggle('is-active', state.activeSector === b.dataset.sector);
+        });
+
+        if (state.selectedNodeId) {
+          highlightFocus(state.selectedNodeId);
+        } else {
+          const visibleIds = new Set();
+          DATA.nodes.forEach(n => {
+            if (matchesFilters(n)) visibleIds.add(n.id);
+          });
+          const hasFilter = state.activeRing !== 'all' || state.activeSector !== 'all' || Boolean(state.searchQuery);
+
+          els.layerNodes.querySelectorAll('.node-g').forEach(g => {
+            const id = g.dataset.id;
+            const ok = visibleIds.has(id);
+            g.classList.remove('is-selected', 'is-neighbor');
+            g.classList.toggle('is-dimmed', hasFilter && !ok);
+            g.classList.toggle('is-search-hit', Boolean(state.searchQuery) && ok);
+          });
+
+          els.layerEdges.querySelectorAll('.edge-path').forEach(p => {
+            p.classList.remove('is-active');
+            const ok = visibleIds.has(p.dataset.source) && visibleIds.has(p.dataset.target);
+            p.classList.toggle('is-dimmed', hasFilter && !ok);
+          });
+
+          els.layerTethers.querySelectorAll('.radial-tether').forEach(l => {
+            l.classList.remove('is-active');
+            l.classList.toggle('is-dimmed', hasFilter && !visibleIds.has(l.dataset.node));
+          });
+        }
+
+        renderCardsView();
+      }
+
+      function renderCardsView() {
+        if (state.viewMode !== 'cards') return;
+        const container = els.cardsView;
+        container.innerHTML = '';
+
+        let totalShown = 0;
+        DATA.sectors.forEach(sec => {
+          const secNodes = DATA.nodes.filter(n => n.sectorId === sec.id && matchesFilters(n));
+          if (!secNodes.length) return;
+          totalShown += secNodes.length;
+
+          const secDiv = document.createElement('div');
+          secDiv.className = 'sector-section';
+          secDiv.innerHTML = `
+            <div class="sector-section-head">
+              <h2><span class="chip-dot" style="background:${sec.color};width:10px;height:10px;"></span>${escapeHtml(sec.name)} <span style="font-family:var(--font-mono);font-weight:500;">${escapeHtml(sec.subtitle)}</span></h2>
+              <span>${escapeHtml(sec.tagline || '')} · ${secNodes.length} 项</span>
+            </div>
+          `;
+
+          const grid = document.createElement('div');
+          grid.className = 'concept-grid';
+
+          secNodes.forEach(node => {
+            const ringInfo = RING_META[node.ring] || RING_META.middle;
+            const isHot = node.heat && node.heat.includes('热');
+            const card = document.createElement('div');
+            card.className = `concept-card${state.selectedNodeId === node.id ? ' is-selected' : ''}`;
+            card.innerHTML = `
+              <div class="card-top-row">
+                <span class="badge ${ringInfo.badgeClass}">${ringInfo.short}</span>
+                <span class="badge ${isHot ? 'badge-heat-hot' : 'badge-heat-classic'}">${escapeHtml(node.heat || '经典底座')}</span>
+              </div>
+              <div>
+                <div class="card-title">${escapeHtml(node.name)}</div>
+                ${node.subtitle ? `<div class="card-sub">${escapeHtml(node.subtitle)}</div>` : ''}
+              </div>
+              <p class="card-def"><strong>定义：</strong>${escapeHtml(node.definition)}</p>
+              <p class="card-use"><strong>用途：</strong>${escapeHtml(node.usage)}</p>
+            `;
+            card.addEventListener('click', () => selectNode(node.id));
+            grid.appendChild(card);
+          });
+
+          secDiv.appendChild(grid);
+          container.appendChild(secDiv);
+        });
+
+        if (totalShown === 0) {
+          container.innerHTML = `<div class="glass-card" style="max-width:420px;margin:40px auto;text-align:center;"><p>当前筛选条件下没有匹配的概念，试试清空关键词或切换圈层。</p></div>`;
+        }
+      }
+
+      function renderDrawer() {
+        els.drawerBody.scrollTop = 0;
+        if (!state.selectedNodeId || !nodeMap.has(state.selectedNodeId)) {
+          els.drawerHeaderTitle.textContent = '知识图谱总览';
+          const st = DATA.stats;
+          const sourcesHtml = DATA.sources.length
+            ? DATA.sources.map(s => `
+                <div class="source-item">
+                  <span class="source-num">${s.id}</span>
+                  <div>
+                    ${s.url ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title)}</a>` : escapeHtml(s.title)}
+                    ${s.meta ? `<div style="font-size:11px;color:var(--text-muted);margin-top:1px;">${escapeHtml(s.meta)}</div>` : ''}
+                  </div>
+                </div>
+              `).join('')
+            : '<p style="font-size:12px;color:var(--text-muted);margin:0;">暂无附带来源列表。</p>';
+
+          els.drawerBody.innerHTML = `
+            <div class="glass-card">
+              <div class="glass-card-label">领域范围与学习路线</div>
+              <p class="overview-box">${escapeHtml(DATA.overview || '点击左侧蛛网上的任意概念节点，即可展开一句话人话定义、实战用途、跨区关联与出处来源。')}</p>
+            </div>
+
+            <div class="mini-stats-grid">
+              <div class="mini-stat">
+                <div class="mini-stat-val">${st.rings.inner || 0}</div>
+                <div class="mini-stat-lbl">内圈 · 底座</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-val">${st.rings.middle || 0}</div>
+                <div class="mini-stat-lbl">中圈 · 实战</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-val">${st.rings.outer || 0}</div>
+                <div class="mini-stat-lbl">外圈 · 前沿</div>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="glass-card-label">${DATA.sectors.length} 个扇区（点击聚焦）</div>
+              <div class="related-chips">
+                ${DATA.sectors.map(sec => `
+                  <button class="rel-node-btn" data-jump-sector="${sec.id}" style="border-color:${sec.color}44;color:${sec.color};background:${sec.color}10;">
+                    ${escapeHtml(sec.name)}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="glass-card-label">参考来源（${DATA.sources.length} 条）</div>
+              <div class="source-list">${sourcesHtml}</div>
+            </div>
+          `;
+
+          els.drawerBody.querySelectorAll('[data-jump-sector]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.activeSector = btn.dataset.jumpSector;
+              syncFiltersUI();
+              applyVisualState();
+            });
+          });
+
+          els.drawerFooter.innerHTML = `
+            <button id="btnCopyAllPrompt" class="btn-primary" style="width:100%;">复制全图谱摘要给 AI 继续提问</button>
+          `;
+          document.getElementById('btnCopyAllPrompt').addEventListener('click', () => {
+            const list = DATA.nodes.map(n => `- ${n.fullTitle}（${n.sectorName}/${RING_META[n.ring].short}）：${n.definition}`).join('\n');
+            copyText(`以下是「${DATA.centerLabel}」的 ${DATA.stats.total} 个核心概念全景：\n\n${list}`, '已复制全部概念摘要');
+          });
+          return;
+        }
+
+        const node = nodeMap.get(state.selectedNodeId);
+        const ringInfo = RING_META[node.ring] || RING_META.middle;
+        const isHot = node.heat && node.heat.includes('热');
+        const neighbors = adjMap.get(node.id) || [];
+
+        els.drawerHeaderTitle.textContent = `概念卡片 · ${node.sectorName}`;
+
+        const relTagsHtml = (node.relationTags || [])
+          .map(t => `<span class="badge badge-rel">[${escapeHtml(t)}]</span>`)
+          .join('');
+
+        const neighborsHtml = neighbors.length
+          ? neighbors.map(({ neighborId, edge }) => {
+              const nb = nodeMap.get(neighborId);
+              if (!nb) return '';
+              return `<button class="rel-node-btn" data-jump-node="${nb.id}" title="${escapeHtml(edge.desc || edge.relation)}">${escapeHtml(nb.name)} <span style="opacity:0.65;font-size:10.5px;">· ${escapeHtml(edge.relation)}</span></button>`;
+            }).join('')
+          : '<span style="font-size:12px;color:var(--text-muted);">直接锚定中心主题，暂无跨节点连线</span>';
+
+        const explanations = neighbors.filter(({edge}) => edge.desc).map(({edge}) =>
+          `<p><strong>${escapeHtml(nodeMap.get(edge.source).name)} → ${escapeHtml(nodeMap.get(edge.target).name)}</strong> · ${escapeHtml(edge.desc)}</p>`
+        ).join('');
+
+        const citations = new Set(node.citations || []);
+        for (const {edge} of neighbors) {
+          for (const match of (edge.desc || '').matchAll(/\[(\d+)\]/g)) citations.add(Number(match[1]));
+        }
+        const citeHtml = citations.size
+          ? Array.from(citations, cid => {
+              const s = sourceMap.get(cid);
+              if (!s) return `<div class="source-item"><span class="source-num">${cid}</span><span>来源编号 [${cid}]</span></div>`;
+              return `
+                <div class="source-item">
+                  <span class="source-num">${s.id}</span>
+                  <div>
+                    ${s.url ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title)}</a>` : escapeHtml(s.title)}
+                    ${s.meta ? `<div style="font-size:11px;color:var(--text-muted);">${escapeHtml(s.meta)}</div>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : '<span style="font-size:12px;color:var(--text-muted);">未单独标注编号</span>';
+
+        els.drawerBody.innerHTML = `
+          <div>
+            <div class="badge-row" style="margin-bottom:8px;">
+              <span class="badge ${ringInfo.badgeClass}">${ringInfo.label}</span>
+              <span class="badge ${isHot ? 'badge-heat-hot' : 'badge-heat-classic'}">${escapeHtml(node.heat || '经典底座')}</span>
+              ${relTagsHtml}
+            </div>
+            <h2 class="detail-title">${escapeHtml(node.name)}</h2>
+            ${node.subtitle ? `<div class="detail-subtitle">${escapeHtml(node.subtitle)}</div>` : ''}
+          </div>
+
+          <div class="glass-card">
+            <div class="glass-card-label">通俗定义</div>
+            <p>${escapeHtml(node.definition || '暂无定义说明')}</p>
+          </div>
+
+          <div class="glass-card">
+            <div class="glass-card-label">核心用途与实战场景</div>
+            <p>${escapeHtml(node.usage || '暂无用途说明')}</p>
+          </div>
+
+          <div class="glass-card">
+            <div class="glass-card-label">蛛网关联节点（点击跳转）</div>
+            <div class="related-chips">${neighborsHtml}</div>
+            ${explanations}
+          </div>
+
+          <div class="glass-card">
+            <div class="glass-card-label">参考出处</div>
+            <div class="source-list">${citeHtml}</div>
+          </div>
+        `;
+
+        els.drawerBody.querySelectorAll('[data-jump-node]').forEach(btn => {
+          btn.addEventListener('click', () => selectNode(btn.dataset.jumpNode));
+        });
+
+        els.drawerFooter.innerHTML = `
+          <div class="footer-row">
+            <button id="btnCopyHvPrompt" class="btn-primary">复制给 hv-analysis 深挖</button>
+            <button id="btnBackOverview" class="btn-glass">返回总览</button>
+          </div>
+        `;
+
+        document.getElementById('btnCopyHvPrompt').addEventListener('click', () => {
+          const prompt = `请深入解释「${node.fullTitle}」（所属领域：${DATA.centerLabel} · ${node.sectorName}），如可用请使用 hv-analysis。结合该领域的典型案例，说明它与相邻概念的区别、适用范围和常见误解，并列出可核查的来源。`;
+          copyText(prompt, `已复制「${node.name}」的 hv-analysis 深挖提示词`);
+        });
+
+        document.getElementById('btnBackOverview').addEventListener('click', () => selectNode(null));
+      }
+
+      function selectNode(nodeId) {
+        state.selectedNodeId = nodeId;
+        applyVisualState();
+        renderDrawer();
+      }
+
+      function syncFiltersUI() {
+        els.ringFilters.querySelectorAll('.chip-btn').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.ring === state.activeRing);
+        });
+        els.sectorFilters.querySelectorAll('.chip-btn').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.sector === state.activeSector);
+        });
+      }
+
+      /* ======================================================================
+         High-FPS Camera Engine (60-120fps rAF + Cursor-Anchored Zoom + Inertia)
+         ====================================================================== */
+      let rafId = 0;
+      let lastFrameTime = 0;
+      let interactTimer = 0;
+
+      function markInteracting() {
+        els.spiderCanvasWrap.classList.add('is-interacting');
+        clearTimeout(interactTimer);
+        interactTimer = setTimeout(() => {
+          els.spiderCanvasWrap.classList.remove('is-interacting');
+        }, 140);
+      }
+
+      function commitTransform() {
+        els.viewportGroup.setAttribute(
+          'transform',
+          `matrix(${state.scale.toFixed(4)},0,0,${state.scale.toFixed(4)},${state.tx.toFixed(2)},${state.ty.toFixed(2)})`
+        );
+        els.zoomReadout.textContent = `${Math.round(state.scale * 100)}%`;
+      }
+
+      function tickCamera(now) {
+        if (!lastFrameTime) lastFrameTime = now;
+        const dt = Math.min(48, Math.max(4, now - lastFrameTime));
+        lastFrameTime = now;
+
+        // Frame-rate independent exponential smoothing (snappy yet buttery)
+        const alpha = 1 - Math.exp(-dt * 0.026);
+        const ds = state.targetScale - state.scale;
+        const dx = state.targetTx - state.tx;
+        const dy = state.targetTy - state.ty;
+
+        if (Math.abs(ds) < 0.0008 && Math.abs(dx) < 0.15 && Math.abs(dy) < 0.15) {
+          state.scale = state.targetScale;
+          state.tx = state.targetTx;
+          state.ty = state.targetTy;
+          commitTransform();
+          rafId = 0;
+          lastFrameTime = 0;
+          return;
+        }
+
+        state.scale += ds * alpha;
+        state.tx += dx * alpha;
+        state.ty += dy * alpha;
+        commitTransform();
+        rafId = requestAnimationFrame(tickCamera);
+      }
+
+      function scheduleCamera() {
+        if (!rafId) {
+          lastFrameTime = 0;
+          rafId = requestAnimationFrame(tickCamera);
+        }
+      }
+
+      // Convert client screen coordinates to SVG root viewBox coordinates (-840..840)
+      function clientToSvgRoot(clientX, clientY) {
+        const rect = els.spiderSvg.getBoundingClientRect();
+        const scaleFit = Math.min(rect.width, rect.height) / 1680;
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        return {
+          x: (clientX - cx) / (scaleFit || 1),
+          y: (clientY - cy) / (scaleFit || 1)
+        };
+      }
+
+      function zoomAtPoint(nextScale, rootX, rootY) {
+        const clamped = Math.max(MIN_SCALE, Math.min(MAX_SCALE, nextScale));
+        const ratio = clamped / state.targetScale;
+        if (Math.abs(ratio - 1) < 1e-5) return;
+
+        // Keep world point under (rootX, rootY) pinned while zooming
+        state.targetTx = rootX - (rootX - state.targetTx) * ratio;
+        state.targetTy = rootY - (rootY - state.targetTy) * ratio;
+        state.targetScale = clamped;
+        markInteracting();
+        scheduleCamera();
+      }
+
+      function bindInteractions() {
+        let dragging = false;
+        let lastX = 0;
+        let lastY = 0;
+        let dragRaf = 0;
+        let pendingDx = 0;
+        let pendingDy = 0;
+
+        els.spiderCanvasWrap.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          if (e.target.closest('.node-g, .sector-badge-g, .center-g, .canvas-hud-bottom')) return;
+          dragging = true;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          // Sync target with current immediately when grabbing
+          state.targetScale = state.scale;
+          state.targetTx = state.tx;
+          state.targetTy = state.ty;
+          els.spiderCanvasWrap.classList.add('is-dragging', 'is-interacting');
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!dragging) return;
+          pendingDx += e.clientX - lastX;
+          pendingDy += e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+
+          if (!dragRaf) {
+            dragRaf = requestAnimationFrame(() => {
+              dragRaf = 0;
+              if (!pendingDx && !pendingDy) return;
+              const rect = els.spiderSvg.getBoundingClientRect();
+              const unitPerPx = 1680 / Math.min(rect.width || 1, rect.height || 1);
+              const moveX = pendingDx * unitPerPx;
+              const moveY = pendingDy * unitPerPx;
+              pendingDx = 0;
+              pendingDy = 0;
+
+              state.tx += moveX;
+              state.ty += moveY;
+              state.targetTx = state.tx;
+              state.targetTy = state.ty;
+              commitTransform();
+            });
+          }
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (!dragging) return;
+          dragging = false;
+          els.spiderCanvasWrap.classList.remove('is-dragging');
+          markInteracting();
+        });
+
+        // Smooth proportional cursor-anchored wheel & trackpad zoom
+        els.spiderCanvasWrap.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          let dy = e.deltaY;
+          if (e.deltaMode === 1) dy *= 32;      // DOM_DELTA_LINE
+          else if (e.deltaMode === 2) dy *= 400; // DOM_DELTA_PAGE
+          // Clamp extreme spikes while keeping trackpad micro-deltas silky
+          dy = Math.max(-180, Math.min(180, dy));
+
+          const sensitivity = e.ctrlKey ? 0.0085 : 0.0024;
+          const factor = Math.exp(-dy * sensitivity);
+          const pt = clientToSvgRoot(e.clientX, e.clientY);
+          zoomAtPoint(state.targetScale * factor, pt.x, pt.y);
+        }, { passive: false });
+
+        els.spiderSvg.addEventListener('click', () => {
+          if (state.selectedNodeId) selectNode(null);
+        });
+
+        els.btnZoomIn.addEventListener('click', () => {
+          zoomAtPoint(state.targetScale * 1.28, 0, 0);
+        });
+
+        els.btnZoomOut.addEventListener('click', () => {
+          zoomAtPoint(state.targetScale / 1.28, 0, 0);
+        });
+
+        els.btnResetView.addEventListener('click', () => {
+          state.targetScale = 1;
+          state.targetTx = 0;
+          state.targetTy = 0;
+          markInteracting();
+          scheduleCamera();
+        });
+
+        els.btnToggleEdges.addEventListener('click', () => {
+          state.showEdges = !state.showEdges;
+          els.btnToggleEdges.classList.toggle('is-active', state.showEdges);
+          applyVisualState();
+        });
+
+        els.ringFilters.addEventListener('click', (e) => {
+          const btn = e.target.closest('.chip-btn');
+          if (!btn) return;
+          state.activeRing = btn.dataset.ring;
+          state.selectedNodeId = null;
+          syncFiltersUI();
+          applyVisualState();
+          renderDrawer();
+        });
+
+        els.sectorFilters.addEventListener('click', (e) => {
+          const btn = e.target.closest('.chip-btn');
+          if (!btn) return;
+          state.activeSector = btn.dataset.sector;
+          state.selectedNodeId = null;
+          syncFiltersUI();
+          applyVisualState();
+          renderDrawer();
+        });
+
+        els.searchInput.addEventListener('input', () => {
+          state.searchQuery = els.searchInput.value.trim();
+          els.searchClear.classList.toggle('is-visible', Boolean(state.searchQuery));
+          if (state.selectedNodeId) selectNode(null);
+          else applyVisualState();
+        });
+
+        els.searchInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && state.searchQuery) {
+            const firstHit = DATA.nodes.find(n => matchesFilters(n));
+            if (firstHit) selectNode(firstHit.id);
+          }
+        });
+
+        els.searchClear.addEventListener('click', () => {
+          els.searchInput.value = '';
+          state.searchQuery = '';
+          els.searchClear.classList.remove('is-visible');
+          selectNode(null);
+        });
+
+        els.tabSpider.addEventListener('click', () => {
+          state.viewMode = 'spider';
+          els.tabSpider.classList.add('is-active');
+          els.tabCards.classList.remove('is-active');
+          els.spiderCanvasWrap.style.display = 'block';
+          els.cardsView.classList.remove('is-visible');
+        });
+
+        els.tabCards.addEventListener('click', () => {
+          state.viewMode = 'cards';
+          els.tabCards.classList.add('is-active');
+          els.tabSpider.classList.remove('is-active');
+          els.spiderCanvasWrap.style.display = 'none';
+          els.cardsView.classList.add('is-visible');
+          renderCardsView();
+        });
+
+        els.btnRandomNode.addEventListener('click', () => {
+          const pool = DATA.nodes.filter(n => matchesFilters(n));
+          if (!pool.length) return;
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          selectNode(pick.id);
+        });
+
+        els.btnExportChecklist.addEventListener('click', () => {
+          const pool = DATA.nodes.filter(n => matchesFilters(n));
+          const md = `# ${DATA.centerLabel} · 广度扫盲清单（${pool.length} 项）\n\n` +
+            pool.map(n => `- [ ] **${n.fullTitle}**（${n.sectorName} / ${RING_META[n.ring].short}）：${n.definition}`).join('\n');
+          copyText(md, `已复制 ${pool.length} 个概念的 Markdown 学习清单`);
+        });
+      }
+
+      // Bootstrap
+      computeLayout();
+      renderHeader();
+      renderSpiderweb();
+      bindInteractions();
+      applyVisualState();
+      renderDrawer();
+    })();
+  </script>
+</body>
+</html>
